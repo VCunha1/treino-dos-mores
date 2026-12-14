@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#171717"/><path d="M14 40V24h5v16h-5zm31 0V24h5v16h-5zM20 29h24v6H20z" fill="#E5AE36"/><path d="M9 28h4v8H9zm42 0h4v8h-4z" fill="#B98625"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#141414"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2C35A"/>
+      <stop offset="1" stop-color="#B98625"/>
+    </linearGradient>
+    <linearGradient id="gold2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E5AE36"/>
+      <stop offset="1" stop-color="#9A6E1C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 512)">
+    <!-- barra -->
+    <rect x="-300" y="-26" width="600" height="52" rx="26" fill="url(#gold2)"/>
+    <!-- anilhas esquerda -->
+    <rect x="-372" y="-118" width="44" height="236" rx="22" fill="url(#gold2)"/>
+    <rect x="-318" y="-178" width="76" height="356" rx="34" fill="url(#gold)"/>
+    <!-- anilhas direita -->
+    <rect x="328" y="-118" width="44" height="236" rx="22" fill="url(#gold2)"/>
+    <rect x="242" y="-178" width="76" height="356" rx="34" fill="url(#gold)"/>
+    <!-- coração -->
+    <path transform="translate(0 6) scale(5.2)" d="M0 26 C-6 20 -26 8 -26 -6 C-26 -16 -18 -22 -10 -22 C-5 -22 -1 -19 0 -15 C1 -19 5 -22 10 -22 C18 -22 26 -16 26 -6 C26 8 6 20 0 26 Z" fill="url(#gold)" stroke="#171717" stroke-width="3"/>
+  </g>
+</svg>
