@@ -41,6 +41,9 @@ export class AnthropicProvider implements AIProvider {
       if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
         throw new AIUnavailableError("A chave do provedor de IA é inválida ou não tem permissão.");
       }
+      if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
+        throw new AIUnavailableError("A conta da IA está sem créditos. Adicione créditos em console.anthropic.com (Billing).");
+      }
       if (e instanceof Anthropic.RateLimitError) throw new AIUserFacingError("O AI Coach está com muitas solicitações. Tente novamente em instantes.");
       if (e instanceof Anthropic.APIConnectionError) throw new AIUserFacingError("Não foi possível conectar ao provedor de IA.");
       throw e;

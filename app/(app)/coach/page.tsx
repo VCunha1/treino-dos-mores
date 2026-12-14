@@ -11,6 +11,9 @@ import { formatRelative } from "@/utils/format";
 
 export const metadata: Metadata = { title: "AI Coach" };
 
+// Respostas da IA podem levar mais de um minuto; o padrão da plataforma pode ser menor.
+export const maxDuration = 300;
+
 export default async function Page({ searchParams }: PageProps<"/coach">) {
   const sp = await searchParams;
   const requested = typeof sp.c === "string" && /^[0-9a-f-]{36}$/.test(sp.c) ? sp.c : null;

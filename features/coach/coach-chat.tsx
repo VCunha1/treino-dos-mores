@@ -45,7 +45,13 @@ export function CoachChat({
     setPendingText(m);
     setText("");
     start(async () => {
-      const res = await sendCoachMessageAction({ conversationId, message: m, categories: selected as never });
+      let res: Awaited<ReturnType<typeof sendCoachMessageAction>>;
+      try {
+        res = await sendCoachMessageAction({ conversationId, message: m, categories: selected as never });
+      } catch {
+        // Falha de rede ou tempo esgotado no servidor: avisa em vez de sumir em silêncio.
+        res = { ok: false, error: "A resposta demorou demais ou a conexão caiu. Tente novamente." };
+      }
       setPendingText(null);
       if (!res.ok) { toast.error(res.error); setText(m); return; }
       if (!conversationId && res.data) router.replace(`/coach?c=${res.data.conversationId}`, { scroll: false });

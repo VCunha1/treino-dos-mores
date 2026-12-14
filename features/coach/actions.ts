@@ -55,7 +55,10 @@ export async function sendCoachMessageAction(input: z.input<typeof sendSchema>):
     output = await provider.coach({ system: COACH_SYSTEM_PROMPT, context: ctx.context, history, message });
   } catch (e) {
     // Sem detalhes do provedor nos logs além do tipo; nunca os dados do usuário.
-    console.error("[coach] falha no provedor:", e instanceof Error ? e.name : "erro");
+    // Status e tipo do erro da API ajudam a diagnosticar (chave, créditos, modelo) sem expor conteúdo.
+    const status = typeof e === "object" && e && "status" in e ? (e as { status?: unknown }).status : undefined;
+    const apiType = typeof e === "object" && e && "error" in e ? (e as { error?: { error?: { type?: string } } }).error?.error?.type : undefined;
+    console.error("[coach] falha no provedor:", e instanceof Error ? e.name : "erro", status ?? "", apiType ?? "");
     const known = e instanceof AIUnavailableError || e instanceof AIUserFacingError;
     return { ok: false, error: known ? e.message : "Não foi possível obter resposta do AI Coach. Tente novamente." };
   }
