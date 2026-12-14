@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PERIODS, monthGrid, shiftMonth, type PeriodKey } from "@/lib/stats/period";
-import { formatDate, formatPercent } from "@/utils/format";
+import { capitalizeFirst, formatDate, formatPercent } from "@/utils/format";
 
 /** Filtro de período (links: funciona sem JS e mantém a URL compartilhável). */
 export function PeriodFilter({ current, basePath, extra = {} }: { current: PeriodKey; basePath: string; extra?: Record<string, string> }) {
@@ -96,7 +96,7 @@ export function TrainingCalendar({
           <ChevronLeft className="size-4" />
         </Link>
         <div className="text-center">
-          <p className="font-semibold capitalize">{title}</p>
+          <p className="font-semibold">{capitalizeFirst(title)}</p>
           <p className="text-xs text-muted">{total} {total === 1 ? "treino" : "treinos"}</p>
         </div>
         {isCurrent ? <span className="size-8" /> : (

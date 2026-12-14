@@ -7,24 +7,26 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { PartnerCycleCard } from "@/features/cycle/cycle-views";
 import { StartPicker } from "@/features/workout/start-picker";
 import { cn } from "@/lib/utils";
+import { getPartnerCycleView } from "@/services/cycle";
 import { getDashboard, greeting } from "@/services/dashboard";
-import { firstName, formatDate, formatDateLong, formatRelative } from "@/utils/format";
+import { capitalizeFirst, firstName, formatDate, formatDateLong, formatRelative } from "@/utils/format";
 
 export const metadata: Metadata = { title: "Início" };
 
 const WEEK_LETTERS = ["S", "T", "Q", "Q", "S", "S", "D"];
 
 export default async function Page() {
-  const d = await getDashboard();
+  const [d, partnerCycle] = await Promise.all([getDashboard(), getPartnerCycleView()]);
   const partner = d.viewer.couple?.partner ?? null;
   const name = firstName(d.viewer.displayName);
 
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       <header className="animate-fade-in">
-        <p className="text-sm capitalize text-muted">{formatDateLong(d.today)}</p>
+        <p className="text-sm text-muted">{capitalizeFirst(formatDateLong(d.today))}</p>
         <h1 className="font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">
           {greeting()}{name ? `, ${name}` : ""}
         </h1>
@@ -145,6 +147,8 @@ export default async function Page() {
           <Button asChild size="sm" variant="secondary"><Link href="/casal">Convidar</Link></Button>
         </Card>
       )}
+
+      {partner && partnerCycle && <PartnerCycleCard view={partnerCycle} partnerName={firstName(partner.displayName)} />}
 
       {/* Atalhos */}
       <nav aria-label="Atalhos" className="grid grid-cols-2 gap-3 sm:grid-cols-3">

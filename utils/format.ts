@@ -71,3 +71,8 @@ export function formatRelative(iso: string, now = new Date()) {
   if (diff < 172800) return "ontem";
   return formatDate(iso).replace(".", "");
 }
+
+/** Maiúscula só na primeira letra ("dezembro de 2026" → "Dezembro de 2026"). */
+export function capitalizeFirst(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
