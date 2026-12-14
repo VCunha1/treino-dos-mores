@@ -38,8 +38,11 @@ export class AnthropicProvider implements AIProvider {
       }
       return response.parsed_output;
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
-        throw new AIUnavailableError("A chave do provedor de IA é inválida ou não tem permissão.");
+      if (e instanceof Anthropic.AuthenticationError) {
+        throw new AIUnavailableError("A chave do provedor de IA é inválida (401). Confira ANTHROPIC_API_KEY na Vercel.");
+      }
+      if (e instanceof Anthropic.PermissionDeniedError) {
+        throw new AIUnavailableError("A chave do provedor de IA não tem permissão para este recurso (403).");
       }
       if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
         throw new AIUnavailableError("A conta da IA está sem créditos. Adicione créditos em console.anthropic.com (Billing).");

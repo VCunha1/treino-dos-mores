@@ -4,6 +4,6 @@ import "server-only";
 export const serverEnv = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   aiProvider: (process.env.AI_PROVIDER ?? "anthropic").toLowerCase(),
-  anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+  anthropicApiKey: (process.env.ANTHROPIC_API_KEY ?? "").trim().replace(/^["']|["']$/g, ""),
   aiModel: process.env.AI_MODEL ?? "",
 };
