@@ -1,12 +1,14 @@
 import { Suspense } from "react";
-import { BottomNav, SideNav } from "@/components/layout/app-nav";
+import { BottomNav, BottomNavView, SideNav, SideNavView } from "@/components/layout/app-nav";
 import { AppHeader, HeaderShell } from "@/components/layout/app-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh">
-      <SideNav />
+      <Suspense fallback={<SideNavView pathname="" />}>
+        <SideNav />
+      </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
         <HeaderShell>
           <Suspense fallback={<Skeleton className="h-10 w-24 rounded-full" />}>
@@ -15,7 +17,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </HeaderShell>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-5 sm:px-6 lg:pb-12">{children}</main>
       </div>
-      <BottomNav />
+      <Suspense fallback={<BottomNavView pathname="" />}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

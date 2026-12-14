@@ -10,7 +10,10 @@ function isActive(pathname: string, href: string) {
 }
 
 export function BottomNav() {
-  const pathname = usePathname();
+  return <BottomNavView pathname={usePathname()} />;
+}
+
+export function BottomNavView({ pathname }: { pathname: string }) {
   const moreActive = secondaryNav.some((i) => isActive(pathname, i.href)) || pathname === "/mais";
   return (
     <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/90 pb-safe pt-1.5 backdrop-blur-xl lg:hidden">
@@ -51,7 +54,10 @@ export function BottomNav() {
 }
 
 export function SideNav() {
-  const pathname = usePathname();
+  return <SideNavView pathname={usePathname()} />;
+}
+
+export function SideNavView({ pathname }: { pathname: string }) {
   const items = [...primaryNav.filter((i) => i.href !== "/mais"), ...secondaryNav];
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border/60 bg-surface/50 px-4 py-6 lg:flex">

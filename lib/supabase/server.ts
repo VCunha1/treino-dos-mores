@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { assertSupabaseEnv, publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
@@ -8,6 +9,9 @@ import type { Database } from "@/types/database";
 export async function createClient() {
   assertSupabaseEnv();
   const cookieStore = await cookies();
+  // O supabase-js lê o relógio (expiração do token). Dados por usuário são sempre
+  // de tempo de requisição: io() mantém isso fora de qualquer prerender.
+  await io();
   return createServerClient<Database>(publicEnv.supabaseUrl, publicEnv.supabaseAnonKey, {
     cookies: {
       getAll() {

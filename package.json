@@ -14,7 +14,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:push": "supabase db push",
-    "db:types": "supabase gen types typescript --local > types/database.ts"
+    "db:types": "supabase gen types typescript --local > types/database.ts",
+    "test:e2e": "node tests/e2e/individual-workout.mjs && node tests/e2e/joint-workout.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
