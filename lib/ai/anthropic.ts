@@ -10,7 +10,15 @@ export class AnthropicProvider implements AIProvider {
   private client: Anthropic;
 
   /** `fetchImpl` existe apenas para testes (interceptar a requisição sem rede). */
+  private keyHint: string;
+
   constructor(apiKey: string, readonly model: string, fetchImpl?: typeof fetch) {
+    // Diagnóstico sem expor a chave: só o tipo (prefixo público) e o tamanho.
+    const kind = apiKey.startsWith("sk-ant-api") ? "começa com sk-ant-api, como deve ser"
+      : apiKey.startsWith("sk-ant-admin") ? "é uma chave de ADMIN (não serve; crie uma chave de API comum)"
+      : apiKey.startsWith("sk-ant-") ? "começa com sk-ant-, mas não é uma chave de API comum"
+      : "NÃO começa com sk-ant- (o valor colado não é uma chave da Anthropic)";
+    this.keyHint = `A chave salva ${kind} e tem ${apiKey.length} caracteres; uma chave normal tem cerca de 108.`;
     this.client = new Anthropic({ apiKey, timeout: 120_000, maxRetries: fetchImpl ? 0 : 2, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
   }
 
@@ -39,7 +47,7 @@ export class AnthropicProvider implements AIProvider {
       return response.parsed_output;
     } catch (e) {
       if (e instanceof Anthropic.AuthenticationError) {
-        throw new AIUnavailableError("A chave do provedor de IA é inválida (401). Confira ANTHROPIC_API_KEY na Vercel.");
+        throw new AIUnavailableError(`A chave do provedor de IA é inválida (401). ${this.keyHint}`);
       }
       if (e instanceof Anthropic.PermissionDeniedError) {
         throw new AIUnavailableError("A chave do provedor de IA não tem permissão para este recurso (403).");
