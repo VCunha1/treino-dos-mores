@@ -14,6 +14,7 @@ nas server actions.
 | Funções `security definer` | Leituras filtradas (ex.: `get_partner_cycle_view`) e operações compostas (`accept_couple_invitation`, `decide_ai_suggestion`), com `search_path = ''`. |
 | Server actions (`features/*/actions.ts`) | Validação com zod, limites (ex.: 30 mensagens/hora no AI Coach) e mensagens de erro amigáveis. |
 | `proxy.ts` | Renova a sessão e redireciona quem não está autenticado. **Não** é usado como autorização. |
+| Privilégios de funções (migration 09) | Visitantes sem login não executam nenhuma função do banco; usuários logados só as RPCs necessárias. |
 
 ## Chaves
 
