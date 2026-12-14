@@ -45,6 +45,7 @@ nas server actions.
 | Metas individuais | tudo | lê se `share_progress_stats` | idem par | — |
 | Metas do casal | lê/edita | lê/edita | lê/edita | — |
 | AI Coach (conversas, sugestões) | lê/decide/exclui | — | — | — |
+| Refeições e fotos | tudo (exceto campos da análise) | lê as marcadas para o casal; fotos só dessas (`can_view_meal_photo`) | idem par | — |
 | Cycle Sync (tabelas) | tudo | **nunca** (sem política) | **nunca** | — |
 | Cycle Sync (visão do par) | — | só categorias autorizadas via `get_partner_cycle_view()` | idem par | — |
 | Auditoria de consentimento | lê (somente inserção pelo trigger) | — | — | — |
@@ -84,6 +85,18 @@ usa o plano e o histórico (`last_load_for`) **de cada um**. Os eventos de Realt
   transação e confere de novo que o plano pertence ao usuário.
 - Sem chave configurada a página informa que a integração não está ativa. Não há
   respostas simuladas.
+
+## Refeições
+
+- O cliente só grava tipo, horário, foto e observação (privilégio por coluna).
+  Calorias, macros e o comentário são gravados pelo servidor depois da análise,
+  então não dá para forjar o resultado da IA.
+- A foto precisa estar na pasta do próprio usuário (`meals_insert` e Storage).
+  O bucket `meal-photos` é privado e o par só lê fotos de refeições compartilhadas.
+- A foto é reduzida no navegador (máx. 1600 px, JPEG), o que também remove
+  metadados como a localização. Limite de 20 análises por hora por pessoa.
+- O comentário da IA segue regras fixas: nada sobre corpo ou peso, sem culpa,
+  sem incentivo a restrição.
 
 ## Logs
 

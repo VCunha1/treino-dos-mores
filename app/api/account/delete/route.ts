@@ -24,8 +24,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Exclusão de conta indisponível: SUPABASE_SERVICE_ROLE_KEY não configurada no servidor." }, { status: 503 });
   }
 
-  const { data: files } = await admin.storage.from("avatars").list(user.id);
-  if (files?.length) await admin.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
+  // Arquivos do usuário no Storage (as linhas do banco saem em cascata)
+  for (const bucket of ["avatars", "meal-photos"]) {
+    for (;;) {
+      const { data: files } = await admin.storage.from(bucket).list(user.id, { limit: 1000 });
+      if (!files?.length) break;
+      await admin.storage.from(bucket).remove(files.map((f) => `${user.id}/${f.name}`));
+      if (files.length < 1000) break;
+    }
+  }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {

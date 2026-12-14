@@ -329,6 +329,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meals": {
+                  Row: {
+                    "ai_comment": string | null,"ai_description": string | null,"ai_is_food": boolean | null,"ai_items": Json | null,"ai_model": string | null,"ai_status": string,"analyzed_at": string | null,"calories_kcal": number | null,"calories_max": number | null,"calories_min": number | null,"carbs_g": number | null,"created_at": string,"eaten_at": string,"fat_g": number | null,"id": string,"meal_type": string,"note": string | null,"photo_path": string,"protein_g": number | null,"updated_at": string,"user_id": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_comment"?: string | null,"ai_description"?: string | null,"ai_is_food"?: boolean | null,"ai_items"?: Json | null,"ai_model"?: string | null,"ai_status"?: string,"analyzed_at"?: string | null,"calories_kcal"?: number | null,"calories_max"?: number | null,"calories_min"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"eaten_at"?: string,"fat_g"?: number | null,"id"?: string,"meal_type": string,"note"?: string | null,"photo_path": string,"protein_g"?: number | null,"updated_at"?: string,"user_id"?: string,"visibility"?: string
+                  }
+                  Update: {
+                    "ai_comment"?: string | null,"ai_description"?: string | null,"ai_is_food"?: boolean | null,"ai_items"?: Json | null,"ai_model"?: string | null,"ai_status"?: string,"analyzed_at"?: string | null,"calories_kcal"?: number | null,"calories_max"?: number | null,"calories_min"?: number | null,"carbs_g"?: number | null,"created_at"?: string,"eaten_at"?: string,"fat_g"?: number | null,"id"?: string,"meal_type"?: string,"note"?: string | null,"photo_path"?: string,"protein_g"?: number | null,"updated_at"?: string,"user_id"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"menstrual_cycles": {
                   Row: {
                     "created_at": string,"id": string,"notes": string | null,"perceived_regularity": string | null,"period_end": string | null,"period_start": string,"updated_at": string,"user_id": string
@@ -351,14 +371,14 @@ isOneToOne: false
                   ]
                 },"notification_preferences": {
                   Row: {
-                    "couple_updates": boolean,"joint_session_invites": boolean,"partner_exercise_progress": boolean,"partner_personal_record": boolean,"partner_workout_finished": boolean,"partner_workout_started": boolean,"plan_changes": boolean,"updated_at": string,"user_id": string
+                    "couple_updates": boolean,"joint_session_invites": boolean,"partner_exercise_progress": boolean,"partner_meals": boolean,"partner_personal_record": boolean,"partner_workout_finished": boolean,"partner_workout_started": boolean,"plan_changes": boolean,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_updates"?: boolean,"joint_session_invites"?: boolean,"partner_exercise_progress"?: boolean,"partner_personal_record"?: boolean,"partner_workout_finished"?: boolean,"partner_workout_started"?: boolean,"plan_changes"?: boolean,"updated_at"?: string,"user_id": string
+                    "couple_updates"?: boolean,"joint_session_invites"?: boolean,"partner_exercise_progress"?: boolean,"partner_meals"?: boolean,"partner_personal_record"?: boolean,"partner_workout_finished"?: boolean,"partner_workout_started"?: boolean,"plan_changes"?: boolean,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "couple_updates"?: boolean,"joint_session_invites"?: boolean,"partner_exercise_progress"?: boolean,"partner_personal_record"?: boolean,"partner_workout_finished"?: boolean,"partner_workout_started"?: boolean,"plan_changes"?: boolean,"updated_at"?: string,"user_id"?: string
+                    "couple_updates"?: boolean,"joint_session_invites"?: boolean,"partner_exercise_progress"?: boolean,"partner_meals"?: boolean,"partner_personal_record"?: boolean,"partner_workout_finished"?: boolean,"partner_workout_started"?: boolean,"plan_changes"?: boolean,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -841,6 +861,9 @@ isOneToOne: false
                            },
 "can_use_exercise":
 { Args: { "p_exercise_id": string }; Returns: boolean
+                           },
+"can_view_meal_photo":
+{ Args: { "p_name": string }; Returns: boolean
                            },
 "can_view_plans_of":
 { Args: { "target": string }; Returns: boolean

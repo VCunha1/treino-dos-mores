@@ -22,6 +22,7 @@ um AI Coach que só usa os dados que você autoriza e um Cycle Sync opcional e p
 | Histórico | `/historico` | Treinos concluídos e detalhes |
 | Evolução | `/evolucao` | Gráficos por período (4 semanas a 12 meses) com comparação ao período anterior, calendário, recordes, progresso por exercício. Aba do casal sem comparar cargas absolutas |
 | Metas | `/metas` | Metas individuais e do casal, com progresso automático |
+| Refeições | `/refeicoes` | Foto do prato; a IA estima calorias e macros e faz um comentário bem-humorado. O par vê as refeições compartilhadas; cada uma pode ser "só eu" |
 | AI Coach | `/coach` | Conversa com contexto escolhido por categoria. Sugestões mostram "de → para" e exigem aceitar, editar ou recusar |
 | Cycle Sync | `/ciclo` | Registro manual de menstruação, sintomas e disposição. Calendário com estimativas, compartilhamento por categoria (tudo desligado por padrão), auditoria de consentimento, exclusão total |
 | Notificações | `/notificacoes` | Caixa de entrada e preferências por tipo. Nunca contêm dados de saúde ou ciclo |
@@ -70,7 +71,7 @@ No `.env.local` local:
 - `NEXT_PUBLIC_SUPABASE_URL`: "API URL" do `supabase status`.
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: "anon key".
 - `SUPABASE_SERVICE_ROLE_KEY`: "service_role key". Só no servidor.
-- `ANTHROPIC_API_KEY`: opcional. Sem ela o AI Coach mostra que não está configurado.
+- `ANTHROPIC_API_KEY`: opcional. Sem ela o AI Coach e a análise das refeições mostram que não estão configurados.
 
 Para regenerar os tipos do banco depois de mudar o schema: `npm run db:types`.
 
@@ -91,7 +92,7 @@ Integração e E2E rodam contra o **Supabase local**. Crie um `.env.test.local`
 set -a; . ./.env.test.local; set +a
 npm run test:all                       # unidade + integração (cria e apaga usuários de teste)
 npm run build && npm start &           # app em http://localhost:3000
-npm run test:e2e                       # treino individual, juntos, AI Coach e Cycle Sync
+npm run test:e2e                       # treino individual, juntos, AI Coach, Cycle Sync e Refeições
 ```
 
 Os dados criados pelos testes usam nomes com o prefixo `[TESTE]` e são apagados no

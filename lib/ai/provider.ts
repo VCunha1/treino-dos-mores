@@ -1,6 +1,7 @@
 import "server-only";
 import { serverEnv } from "@/lib/env.server";
 import type { CoachOutput } from "./schema";
+import type { MealAnalysis } from "./meal";
 
 export type CoachTurn = { role: "user" | "assistant"; content: string };
 
@@ -9,6 +10,8 @@ export interface AIProvider {
   readonly name: string;
   readonly model: string;
   coach(input: { system: string; context: string; history: CoachTurn[]; message: string }): Promise<CoachOutput>;
+  /** Analisa a foto de uma refeição. Retorna null se o modelo recusar. */
+  analyzeMeal(input: { imageBase64: string; mediaType: "image/jpeg" | "image/png" | "image/webp"; mealType: string; note: string | null }): Promise<MealAnalysis | null>;
 }
 
 /** Provedor não configurado ou chave inválida. */

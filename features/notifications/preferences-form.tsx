@@ -14,6 +14,7 @@ export type NotificationPrefs = {
   joint_session_invites: boolean;
   plan_changes: boolean;
   couple_updates: boolean;
+  partner_meals: boolean;
 };
 
 const ITEMS: [keyof NotificationPrefs, string, string][] = [
@@ -21,6 +22,7 @@ const ITEMS: [keyof NotificationPrefs, string, string][] = [
   ["partner_workout_started", "Início de treino do par", "Quando seu par começar um treino."],
   ["partner_workout_finished", "Treino finalizado", "Quando seu par concluir um treino."],
   ["partner_personal_record", "Recordes pessoais", "Quando seu par bater um recorde."],
+  ["partner_meals", "Refeições do par", "Quando seu par registrar uma refeição compartilhada."],
   ["partner_exercise_progress", "Progresso por exercício", "Cada exercício iniciado/concluído (pode gerar muitas notificações)."],
   ["plan_changes", "Alterações no meu planejamento", "Quando o administrador alterar seus planos."],
   ["couple_updates", "Atualizações do casal", "Aceite de convite e mudanças no vínculo."],

@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { AIUnavailableError, AIUserFacingError, type AIProvider, type CoachTurn } from "./provider";
 import { CoachOutput } from "./schema";
+import { MEAL_SYSTEM_PROMPT, MealAnalysis } from "./meal";
 
 /** Provedor Anthropic (SDK oficial). A chave só existe no servidor. */
 export class AnthropicProvider implements AIProvider {
@@ -46,18 +47,50 @@ export class AnthropicProvider implements AIProvider {
       }
       return response.parsed_output;
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError) {
-        throw new AIUnavailableError(`A chave do provedor de IA é inválida (401). ${this.keyHint}`);
+      throw this.mapError(e);
+    }
+  }
+
+  /** Converte erros da API em mensagens para o usuário, sem detalhes internos. */
+  private mapError(e: unknown): unknown {
+    if (e instanceof Anthropic.AuthenticationError) {
+      return new AIUnavailableError(`A chave do provedor de IA é inválida (401). ${this.keyHint}`);
+    }
+    if (e instanceof Anthropic.PermissionDeniedError) {
+      return new AIUnavailableError("A chave do provedor de IA não tem permissão para este recurso (403).");
+    }
+    if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
+      return new AIUnavailableError("A conta da IA está sem créditos. Adicione créditos em console.anthropic.com (Billing).");
+    }
+    if (e instanceof Anthropic.RateLimitError) return new AIUserFacingError("A IA está com muitas solicitações. Tente novamente em instantes.");
+    if (e instanceof Anthropic.APIConnectionError) return new AIUserFacingError("Não foi possível conectar ao provedor de IA.");
+    return e;
+  }
+
+  async analyzeMeal(input: { imageBase64: string; mediaType: "image/jpeg" | "image/png" | "image/webp"; mealType: string; note: string | null }): Promise<MealAnalysis | null> {
+    try {
+      const response = await this.client.beta.messages.parse({
+        model: this.model,
+        max_tokens: 4000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "low", format: betaZodOutputFormat(MealAnalysis) },
+        system: [{ type: "text", text: MEAL_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        messages: [{
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: input.mediaType, data: input.imageBase64 } },
+            { type: "text", text: `Tipo de refeição: ${input.mealType}.${input.note ? `\nObservação do usuário: ${input.note}` : ""}` },
+          ],
+        }],
+      });
+      if (response.stop_reason === "refusal") return null;
+      if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+        throw new AIUserFacingError("A análise veio incompleta. Tente analisar de novo.");
       }
-      if (e instanceof Anthropic.PermissionDeniedError) {
-        throw new AIUnavailableError("A chave do provedor de IA não tem permissão para este recurso (403).");
-      }
-      if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) {
-        throw new AIUnavailableError("A conta da IA está sem créditos. Adicione créditos em console.anthropic.com (Billing).");
-      }
-      if (e instanceof Anthropic.RateLimitError) throw new AIUserFacingError("O AI Coach está com muitas solicitações. Tente novamente em instantes.");
-      if (e instanceof Anthropic.APIConnectionError) throw new AIUserFacingError("Não foi possível conectar ao provedor de IA.");
-      throw e;
+      return response.parsed_output;
+    } catch (e) {
+      throw this.mapError(e);
     }
   }
 }
