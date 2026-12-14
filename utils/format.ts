@@ -50,3 +50,24 @@ export function weekdaySP(now = new Date()) {
   const name = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(now);
   return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);
 }
+
+/** Converte um timestamp ISO na data (YYYY-MM-DD) do fuso de São Paulo. */
+export function dateSP(iso: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(iso));
+}
+
+/** Variação percentual com sinal, ex.: "+12%". */
+export function formatPercent(value: number | null) {
+  if (value === null) return "—";
+  return `${value > 0 ? "+" : ""}${Math.round(value)}%`;
+}
+
+/** Tempo relativo curto em português ("agora", "há 5 min", "há 2 h", "ontem", "12 dez"). */
+export function formatRelative(iso: string, now = new Date()) {
+  const diff = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 1000);
+  if (diff < 60) return "agora";
+  if (diff < 3600) return `há ${Math.floor(diff / 60)} min`;
+  if (diff < 86400) return `há ${Math.floor(diff / 3600)} h`;
+  if (diff < 172800) return "ontem";
+  return formatDate(iso).replace(".", "");
+}

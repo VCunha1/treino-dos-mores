@@ -142,6 +142,47 @@ try {
   const betoBody = await beto.textContent("main");
   assert.match(betoBody, /240 kg/);
   console.log("✓ resumo conjunto com volumes separados (400 kg / 240 kg)");
+
+  // Dashboard, evolução, metas e notificações com os dados do treino
+  await ana.goto(`${BASE}/inicio`);
+  await ana.getByText("Sua semana").waitFor();
+  await ana.getByText(/1 treino juntos neste mês/).waitFor();
+  await ana.getByText(/finalizou o treino/).first().waitFor();
+  await shot(ana, "04-inicio");
+  console.log("✓ dashboard com semana, casal e atividade do par");
+
+  await ana.goto(`${BASE}/evolucao?periodo=4s`);
+  await ana.getByText("Treinos por semana", { exact: true }).waitFor();
+  await ana.getByText("Evolução de cargas").waitFor();
+  assert.match(await ana.locator("figure select").first().textContent(), /Agachamento livre \(1\)/);
+  await shot(ana, "05-evolucao");
+  await ana.goto(`${BASE}/evolucao?aba=casal&periodo=4s`);
+  await ana.getByText("Treinos juntos em 4 semanas").waitFor();
+  await ana.getByText("Beto", { exact: true }).first().waitFor();
+  assert.doesNotMatch(await ana.textContent("main"), /240 kg|20 kg/, "aba casal não mostra cargas absolutas do par");
+  await shot(ana, "06-evolucao-casal");
+  console.log("✓ evolução individual e do casal (sem cargas absolutas do par)");
+
+  await ana.goto(`${BASE}/metas`);
+  await ana.getByRole("region", { name: "Metas do casal" }).getByRole("button", { name: "Nova" }).click();
+  await ana.fill("#goal-title", "[TESTE] Treinar juntos 8x");
+  await ana.fill("#goal-target", "8");
+  await ana.getByRole("button", { name: "Criar meta" }).click();
+  await ana.getByText("[TESTE] Treinar juntos 8x").waitFor();
+  await ana.getByText("/ 8 treinos").waitFor();
+  assert.match(await ana.getByRole("region", { name: "Metas do casal" }).textContent(), /1\s*\/ 8 treinos/);
+  await shot(ana, "07-metas");
+  await beto.goto(`${BASE}/metas`);
+  await beto.getByText("[TESTE] Treinar juntos 8x").waitFor();
+  console.log("✓ meta do casal criada com progresso real e visível para os dois");
+
+  await ana.goto(`${BASE}/notificacoes`);
+  await ana.locator("main li").first().waitFor();
+  await ana.getByRole("button", { name: "Marcar todas como lidas" }).click();
+  await ana.getByLabel("Notificações", { exact: true }).waitFor({ timeout: 10000 });
+  await shot(ana, "08-notificacoes");
+  console.log("✓ notificações listadas e marcadas como lidas");
+
   console.log("\nE2E juntos: OK");
 } catch (e) {
   await shot(ana, "erro-ana");

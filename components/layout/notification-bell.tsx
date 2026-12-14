@@ -5,9 +5,18 @@ import { Bell } from "lucide-react";
 import { toast } from "sonner";
 import { getBrowserClient } from "@/lib/supabase/client";
 
+/** Disparado por quem altera notificações nesta aba (marcar como lida, limpar). */
+export const NOTIFICATIONS_CHANGED = "tdm:notifications-changed";
+
 /** Contador de não lidas com atualização em tempo real. */
 export function NotificationBell({ userId, initialUnread }: { userId: string; initialUnread: number }) {
   const [unread, setUnread] = useState(initialUnread);
+  // Acompanha a contagem do servidor quando o layout é re-renderizado
+  const [seenInitial, setSeenInitial] = useState(initialUnread);
+  if (seenInitial !== initialUnread) {
+    setSeenInitial(initialUnread);
+    setUnread(initialUnread);
+  }
 
   useEffect(() => {
     const supabase = getBrowserClient();
@@ -35,8 +44,10 @@ export function NotificationBell({ userId, initialUnread }: { userId: string; in
       .subscribe();
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
+    window.addEventListener(NOTIFICATIONS_CHANGED, onFocus);
     return () => {
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, onFocus);
       void supabase.removeChannel(channel);
     };
   }, [userId]);
